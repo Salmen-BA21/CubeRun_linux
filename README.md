@@ -4,10 +4,10 @@ A tiny fullscreen stealth game. No setup, no extra files.
 
 ## Run
 
-Double-click `cuberun.exe`, or from a terminal:
+Double-click `CubeRun.desktop`, or from a terminal:
 
-```powershell
-cuberun.exe --game
+```sh
+sh cuberun.sh
 The game opens fullscreen on a 16×10 grid. --game runs the game only.
 Controls
 Key	Action
