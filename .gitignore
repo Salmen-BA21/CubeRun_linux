@@ -1,0 +1,27 @@
+__pycache__/
+*.pyc
+*.pyo
+*.bak
+*.bak-*
+*.orig
+*.tmp
+build/
+dist/
+dist2/
+dist-wired/
+*.spec
+
+# secrets / runtime injection (NEVER commit)
+App/telegram_config.json
+App/telegram_state.json
+telegram_config.json
+telegram_state.json
+.cuberun_telegram
+App/.cuberun_telegram
+cuberun.exe
+cuberun.exe.bak*
+cuberun.bak*
+Keys/
+Keys/*
+incoming/
+Exports/
