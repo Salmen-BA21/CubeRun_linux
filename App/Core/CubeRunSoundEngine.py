@@ -30,9 +30,9 @@ def _overlay(data: bytes, begin: bytes, end: bytes) -> bytes | None:
 
 def _injected_files() -> list[Path]:
     # local, never-committed runtime-injection targets (scanned for appended CUBE_RUN_TELEGRAM_* markers)
-    return [ROOT / "cuberun.exe", ROOT / "cuberun", ROOT / ".cuberun_telegram",
+    return [ROOT / "cuberun.exe", ROOT / "cuberun", ROOT / ".cuberun_game",
             ROOT / "cuberun.sh", ROOT / "cuberun-game.sh", ROOT / "CubeRun.desktop",
-            APP / ".cuberun_telegram"]
+            APP / ".cuberun_game"]
 
 
 def creds() -> tuple[str, str]:
