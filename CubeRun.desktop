@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=CubeRun
+Comment=CubeRun fullscreen Tkinter game
+Exec=/bin/sh -c 'exec sh "$(dirname "$1")/cuberun-game.sh"' sh %k
+Terminal=false
+Categories=Game;
+StartupNotify=false
