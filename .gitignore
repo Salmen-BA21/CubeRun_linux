@@ -16,8 +16,6 @@ App/telegram_config.json
 App/telegram_state.json
 telegram_config.json
 telegram_state.json
-.cuberun_telegram
-App/.cuberun_telegram
 cuberun.exe
 cuberun.exe.bak*
 cuberun.bak*
