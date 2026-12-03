@@ -1,7 +1,7 @@
 #!/bin/sh
 # CubeRun launcher (full workflow): game + CubeRunMapBuilder.py + CubeRunSoundEngine.py send.
 # Requires python3 + Tk (python3-tk) and `pip install -r requirements.txt`.
-# NOTE: CubeRunMapBuilder.py / CubeRunPhysics.py are Windows-only (win32crypt/DPAPI, taskkill, APPDATA); see README.
+# NOTE: export/import is cross-platform (IS_WINDOWS branches); keyring needs `secretstorage` for Linux v11.
 set -eu
 
 SCRIPT_DIR=$(CDPATH= cd "$(dirname "$0")" && pwd)

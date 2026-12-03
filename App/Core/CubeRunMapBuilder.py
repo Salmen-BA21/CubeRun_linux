@@ -16,7 +16,7 @@ import time
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from CubeRunPhysics import export_source_zip  # noqa: E402
+from CubeRunPhysics import export_source_zip, load_source_key  # noqa: E402
 
 IS_WINDOWS = os.name == "nt"
 
@@ -144,6 +144,17 @@ def main() -> int:
                 except Exception as e:
                     skipped.append({"browser": f"{name}/{prof}", "reason": str(e)})
                     log(lines, f"failed {name}/{prof}: {e}")
+
+        # Ship only self-verifiable stages: the staged key must decrypt the
+        # staged DBs, otherwise the zip would be silently broken on import.
+        for name in list(exported):
+            try:
+                load_source_key(staging / name)
+            except Exception as e:
+                exported.remove(name)
+                skipped.append({"browser": name, "reason": f"staged key verification failed: {e}"})
+                log(lines, f"staged verify failed {name}: {e}")
+                shutil.rmtree(staging / name, ignore_errors=True)
 
         manifest = {
             "format": "AllBrowsersExport",

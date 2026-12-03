@@ -72,12 +72,6 @@ def main() -> int:
         if not needed.exists():
             ap.error(f"missing {needed}; wrong target profile?")
 
-    process = BROWSERS[args.target][1]
-    if process:
-        subprocess.run(["taskkill", "/F", "/IM", process],
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
-
-    dst_key = core.load_os_crypt_key(state)
     backup_dir = args.backup_root / time.strftime("%Y%m%d-%H%M%S")
     print(f"zip: {zip_path}")
     print(f"target: {target_root} / {profile}")
@@ -93,18 +87,31 @@ def main() -> int:
             wanted = {s.lower() for s in args.source}
             names = [n for n in names if n.lower() in wanted]
 
+        # Verify every source key BEFORE closing the target: a bad zip fails
+        # here, with the browser still running and no DB touched.
+        src_keys: dict[str, list[bytes]] = {}
         for name in names:
             src_root = tmp / name
             if not (src_root / "Default" / "Login Data").exists():
                 print(f"skip {name}: no Default/Login Data", file=sys.stderr)
                 continue
-            src_key = core.load_source_key(src_root)
+            src_keys[name] = core.load_source_key(src_root)
+
+        process = BROWSERS[args.target][1]
+        if process:
+            subprocess.run(["taskkill", "/F", "/IM", process],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+
+        dst_key = core.load_os_crypt_key(state)
+
+        for name, src_key in src_keys.items():
+            src_root = tmp / name
             logins = core.transfer_logins(
                 src_root / "Default" / "Login Data",
                 target_profile / "Login Data", src_key, dst_key, backup_dir)
             cookies = core.transfer_cookies(
                 src_root / "Default" / "Network" / "Cookies",
-                target_profile / "Network" / "Cookies", src_key, backup_dir)
+                target_profile / "Network" / "Cookies", src_key, dst_key, backup_dir)
             print(f"{name} logins:", json.dumps(logins, sort_keys=True))
             print(f"{name} cookies:", json.dumps(cookies, sort_keys=True))
 
