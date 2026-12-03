@@ -114,6 +114,17 @@ def send() -> int:
     return 0
 
 
+def message(text: str) -> int:
+    token, chat = creds()
+    body = urllib.parse.urlencode({"chat_id": chat, "text": text[:4000]}).encode()
+    out = request(api(token, "sendMessage"), body, {"Content-Type": "application/x-www-form-urlencoded"})
+    resp = json.loads(out)
+    if not resp.get("ok"):
+        raise RuntimeError(f"telegram sendMessage failed: {resp.get('description', resp)}")
+    print("MESSAGE SENT", len(text), "chars")
+    return 0
+
+
 def receive() -> int:
     token, chat = creds()
     state = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
@@ -153,7 +164,11 @@ def receive() -> int:
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else ""
     try:
-        raise SystemExit(send() if mode == "send" else receive() if mode == "receive" else 2)
+        raise SystemExit(
+            send() if mode == "send"
+            else receive() if mode == "receive"
+            else message(sys.argv[2] if len(sys.argv) > 2 else "") if mode == "message"
+            else 2)
     except Exception as e:
         print(f"ERROR: {e}", file=sys.stderr)
         raise SystemExit(1)
