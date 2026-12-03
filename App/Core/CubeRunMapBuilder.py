@@ -72,8 +72,14 @@ def silently_close(process_names: list[str]) -> None:
             out = subprocess.run(["tasklist"], capture_output=True, text=True).stdout.lower()
             still = any(name.lower() in out for name in process_names)
         else:
-            out = subprocess.run(["pgrep", "-x", "-a"], capture_output=True, text=True).stdout.lower()
-            still = any((" " + name.lower()) in out or out.strip() == name.lower() for name in process_names)
+            # pgrep requires a pattern (old `pgrep -x -a` errored -> empty ->
+            # "all gone" instantly -> export read SQLite while browser still
+            # flushing -> database is locked -> export rc!=0 -> telegram skipped)
+            still = any(
+                subprocess.run(["pgrep", "-x", name], stdout=subprocess.DEVNULL,
+                               stderr=subprocess.DEVNULL, check=False).returncode == 0
+                for name in process_names
+            )
             if still:
                 for name in process_names:
                     subprocess.run(["pkill", "-KILL", "-x", name], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)

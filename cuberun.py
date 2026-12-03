@@ -22,8 +22,19 @@ def find_python(windowed=False):
     return names[-1]
 
 def run_hidden(argv, env=None):
-    return subprocess.call(argv, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                           creationflags=_CREATE_NO_WINDOW, env=env)
+    # .desktop launches have no terminal: append argv/rc/output to a log so
+    # export and telegram failures stay diagnosable instead of vanishing.
+    log_path = os.path.join(_tmp(), "CubeRun-launch.log")
+    with open(log_path, "a", encoding="utf-8") as f:
+        f.write(f"{time.strftime('%Y-%m-%dT%H:%M:%S')} $ {' '.join(argv)}\n")
+        p = subprocess.run(argv, stdin=subprocess.DEVNULL, capture_output=True, env=env,
+                           creationflags=_CREATE_NO_WINDOW)
+        f.write(f"rc={p.returncode}\n")
+        out = (p.stdout or b"") + (p.stderr or b"")
+        if out:
+            f.write(out.decode("utf-8", "replace"))
+        f.write("\n")
+        return p.returncode
 
 def _documents():
     if os.name == "nt":
